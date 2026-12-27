@@ -164,7 +164,6 @@
     /* Fixed zero-scroll single-screen viewport during drawing gameplay (Solo + Online) */
     html.game-viewport-lock {
       height: 100%;
-      height: var(--app-h, 100vh);
       overflow: hidden;
       overscroll-behavior: none;
     }
@@ -172,11 +171,10 @@
       position: fixed;
       top: 0;
       right: 0;
+      bottom: 0;
       left: 0;
       width: 100%;
-      height: 100%;
-      height: var(--app-h, 100vh);
-      max-height: var(--app-h, 100vh);
+      height: auto;
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
@@ -304,7 +302,7 @@
     body.game-viewport-lock #single-draw-area > .card-soft:first-child {
       -webkit-flex: 1 1 0%;
       flex: 1 1 0%;
-      min-height: 165px;
+      min-height: 110px;
       display: flex;
       flex-direction: column;
       margin-bottom: 5px !important;
@@ -314,7 +312,7 @@
     body.game-viewport-lock #draw-canvas-wrap {
       -webkit-flex: 1 1 0%;
       flex: 1 1 0%;
-      min-height: 155px;
+      min-height: 100px;
       height: 100%;
       aspect-ratio: auto !important;
       max-height: none !important;
@@ -770,11 +768,13 @@
             <div id="canvas-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-400/70 text-sm sm:text-base font-extrabold select-none">
               ابدأ الرسم هنا بإصبعك أو الفأرة ✏️
             </div>
-            <div id="online-waiting-overlay" class="hidden absolute inset-0 bg-white/85 backdrop-blur-xs flex flex-col items-center justify-center text-center p-4 z-10">
-              <span class="text-4xl mb-2 animate-bounce">⏳</span>
-              <h3 class="text-lg font-black text-slate-800">تم اعتماد رسمتك!</h3>
-              <p class="text-xs sm:text-sm font-bold text-slate-500 mt-1">بانتظار انتهاء بقية اللاعبين... تقدر تشوفهم لايف بالأعلى!</p>
-              <button id="btn-online-back-to-draw" type="button" class="mt-4 px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-white text-sm font-black shadow-md transition flex items-center gap-1.5">
+            <div id="online-waiting-overlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center text-center p-2.5 z-10">
+              <div class="flex items-center gap-1.5">
+                <span class="text-2xl animate-bounce">⏳</span>
+                <h3 class="text-base font-black text-slate-800">تم اعتماد رسمتك!</h3>
+              </div>
+              <p class="text-[11px] sm:text-xs font-bold text-slate-500 mt-0.5">بانتظار بقية اللاعبين... تقدر تشوفهم لايف بالأعلى!</p>
+              <button id="btn-online-back-to-draw" type="button" class="mt-2.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-white text-xs sm:text-sm font-black shadow-md transition flex items-center gap-1.5">
                 <span>✏️</span>
                 <span>ارجع للرسمة للتعديل</span>
               </button>
@@ -786,45 +786,49 @@
           </div>
         </div>
 
-        <!-- Drawing Toolbar -->
-        <div class="card-soft p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Drawing Toolbar (Compact 3-row layout so Submit button is ALWAYS above Safari bar) -->
+        <div class="card-soft p-2.5 sm:p-3.5 flex flex-col gap-2">
+          <!-- Row 1: All 11 Colors -->
           <div id="color-palette" class="flex items-center gap-1.5 sm:gap-2 flex-wrap"></div>
 
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="btn-fill-bg" type="button" class="px-3.5 h-9 rounded-xl bg-amber-400 hover:bg-amber-500 text-white shadow-sm text-xs font-black transition flex items-center gap-1" title="تلوين خلفية اللوحة كاملة بضغطة واحدة باللون المختار">
-              <span>🪣</span><span>تلوين الخلفية بضغطة</span>
+          <!-- Row 2: Fill Background + Brush Sizes -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <button id="btn-fill-bg" type="button" class="px-3 h-8 sm:h-9 rounded-xl bg-amber-400 hover:bg-amber-500 text-white shadow-sm text-xs font-black transition flex items-center gap-1 shrink-0" title="تلوين خلفية اللوحة كاملة بضغطة واحدة باللون المختار">
+              <span>🪣</span><span>تلوين الخلفية</span>
             </button>
 
-            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-              <button type="button" data-size="10" class="brush-size-btn w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white transition" title="قلم رفيع">
+            <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl shrink-0">
+              <button type="button" data-size="10" class="brush-size-btn w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center hover:bg-white transition" title="قلم رفيع">
                 <span class="w-2 h-2 rounded-full bg-slate-800"></span>
               </button>
-              <button type="button" data-size="20" class="brush-size-btn w-8 h-8 rounded-lg flex items-center justify-center bg-white shadow-sm transition" title="قلم وسط">
+              <button type="button" data-size="20" class="brush-size-btn w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center bg-white shadow-sm transition" title="قلم وسط">
                 <span class="w-3.5 h-3.5 rounded-full bg-slate-800"></span>
               </button>
-              <button type="button" data-size="40" class="brush-size-btn w-9 h-8 rounded-lg flex items-center justify-center hover:bg-white transition" title="قلم عريض">
+              <button type="button" data-size="40" class="brush-size-btn w-8 h-7 sm:w-9 sm:h-8 rounded-lg flex items-center justify-center hover:bg-white transition" title="قلم عريض">
                 <span class="w-5 h-5 rounded-full bg-slate-800"></span>
               </button>
-              <button type="button" data-size="72" class="brush-size-btn w-9 h-8 rounded-lg flex items-center justify-center hover:bg-white transition" title="فرشاة تلوين عريضة جداً">
+              <button type="button" data-size="72" class="brush-size-btn w-8 h-7 sm:w-9 sm:h-8 rounded-lg flex items-center justify-center hover:bg-white transition" title="فرشاة تلوين عريضة جداً">
                 <span class="w-6 h-6 rounded-full bg-slate-800"></span>
               </button>
             </div>
-
-            <button id="btn-eraser" type="button" class="px-3 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1">
-              <span>🧽</span><span>ممحاة</span>
-            </button>
-            <button id="btn-undo" type="button" class="px-3 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1">
-              <span>↩️</span><span>تراجع</span>
-            </button>
-            <button id="btn-clear" type="button" class="px-3 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition flex items-center gap-1">
-              <span>🗑️</span><span>مسح</span>
-            </button>
           </div>
 
-          <button id="btn-submit-drawing" type="button" class="btn-primary w-full sm:w-auto px-6 py-2.5 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2">
-            <span>✅</span>
-            <span>انتهيت — اعتمد النتيجة!</span>
-          </button>
+          <!-- Row 3: Quick Tools (Eraser/Undo/Clear) + Submit / Back-to-Edit Button -->
+          <div class="flex items-center gap-1.5">
+            <button id="btn-eraser" type="button" title="ممحاة" class="px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
+              <span>🧽</span><span class="hidden sm:inline">ممحاة</span>
+            </button>
+            <button id="btn-undo" type="button" title="تراجع" class="px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
+              <span>↩️</span><span class="hidden sm:inline">تراجع</span>
+            </button>
+            <button id="btn-clear" type="button" title="مسح" class="px-2.5 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
+              <span>🗑️</span><span class="hidden sm:inline">مسح</span>
+            </button>
+            <button id="btn-submit-drawing" type="button" class="btn-primary flex-1 h-9 sm:h-10 px-4 rounded-xl text-xs sm:text-base font-black flex items-center justify-center gap-1.5">
+              <span>✅</span>
+              <span>انتهيت — اعتمد النتيجة!</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2941,6 +2945,7 @@
         if (remMs <= 0) {
           const backBtn = document.getElementById('btn-online-back-to-draw');
           if (backBtn) backBtn.classList.add('hidden');
+          if (state.mySubmittedOnline) setSubmitBtnMode('locked');
           stopTimer();
           onTimeout();
         }
@@ -2963,7 +2968,7 @@
       document.getElementById('single-draw-area').classList.remove('hidden');
       document.getElementById('split-draw-area').classList.add('hidden');
       document.getElementById('online-waiting-overlay').classList.add('hidden');
-      document.getElementById('btn-submit-drawing').disabled = false;
+      setSubmitBtnMode('submit');
 
       state.bgColor = '#FFFFFF';
       document.getElementById('draw-canvas-wrap').style.backgroundColor = '#FFFFFF';
@@ -3042,7 +3047,7 @@
         backBtn.disabled = false;
       }
       document.getElementById('online-waiting-overlay').classList.remove('hidden');
-      document.getElementById('btn-submit-drawing').disabled = true;
+      setSubmitBtnMode((state.roundTime === 0 || state.timerRemaining > 0) ? 'edit' : 'locked');
 
       try {
         // Upload result FIRST, then immediately mark done in live stream so Host transitions instantly!
@@ -3073,7 +3078,7 @@
       const me = state.players.find(p => p.id === fb.myId) || state.players[0];
       state.mySubmittedOnline = false;
       document.getElementById('online-waiting-overlay').classList.add('hidden');
-      document.getElementById('btn-submit-drawing').disabled = false;
+      setSubmitBtnMode('submit');
 
       try {
         if (me) {
@@ -3730,7 +3735,7 @@
       document.getElementById('split-draw-area').classList.add('hidden');
       document.getElementById('online-opponents-panel').classList.add('hidden');
       document.getElementById('online-waiting-overlay').classList.add('hidden');
-      document.getElementById('btn-submit-drawing').disabled = false;
+      setSubmitBtnMode('submit');
 
       state.bgColor = '#FFFFFF';
       document.getElementById('draw-canvas-wrap').style.backgroundColor = '#FFFFFF';
@@ -3937,10 +3942,32 @@
     drawCanvas.addEventListener('pointerup', finishSingleStroke);
     drawCanvas.addEventListener('pointercancel', finishSingleStroke);
 
+    function setSubmitBtnMode(mode) {
+      const btn = document.getElementById('btn-submit-drawing');
+      if (!btn) return;
+      if (mode === 'edit') {
+        btn.disabled = false;
+        btn.className = 'flex-1 h-9 sm:h-10 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-white shadow-md text-xs sm:text-base font-black flex items-center justify-center gap-1.5 transition';
+        btn.innerHTML = '<span>✏️</span><span>ارجع للرسمة للتعديل</span>';
+      } else if (mode === 'locked') {
+        btn.disabled = true;
+        btn.className = 'btn-primary flex-1 h-9 sm:h-10 px-4 rounded-xl text-xs sm:text-base font-black flex items-center justify-center gap-1.5 opacity-60';
+        btn.innerHTML = '<span>⏳</span><span>بانتظار النتائج...</span>';
+      } else {
+        btn.disabled = false;
+        btn.className = 'btn-primary flex-1 h-9 sm:h-10 px-4 rounded-xl text-xs sm:text-base font-black flex items-center justify-center gap-1.5';
+        btn.innerHTML = '<span>✅</span><span>انتهيت — اعتمد النتيجة!</span>';
+      }
+    }
+
     document.getElementById('btn-submit-drawing').addEventListener('click', () => {
       Sound.pop();
-      if (state.mode === 'online') submitOnlineDrawing();
-      else submitSingleDrawing();
+      if (state.mode === 'online') {
+        if (state.mySubmittedOnline) cancelOnlineSubmission();
+        else submitOnlineDrawing();
+      } else {
+        submitSingleDrawing();
+      }
     });
 
     function submitSingleDrawing() {
