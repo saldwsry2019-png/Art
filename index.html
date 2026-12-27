@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>رسّام التحدي — لعبة تطابق الرسم المباشرة</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -163,9 +163,9 @@
 
     /* Fixed zero-scroll single-screen viewport during drawing gameplay (Solo + Online) */
     html.game-viewport-lock {
-      height: 100% !important;
+      height: var(--app-h, 100svh) !important;
       min-height: 0 !important;
-      max-height: 100% !important;
+      max-height: var(--app-h, 100svh) !important;
       overflow: hidden !important;
       overscroll-behavior: none;
     }
@@ -173,12 +173,12 @@
       position: fixed !important;
       top: 0 !important;
       right: 0 !important;
-      bottom: 0 !important;
+      bottom: auto !important;
       left: 0 !important;
       width: 100% !important;
-      height: auto !important;
+      height: var(--app-h, 100svh) !important;
       min-height: 0 !important;
-      max-height: 100% !important;
+      max-height: var(--app-h, 100svh) !important;
       overflow: hidden !important;
       overscroll-behavior: none;
       touch-action: manipulation;
@@ -212,7 +212,7 @@
       display: flex;
       flex-direction: column;
       padding-top: 3px !important;
-      padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+      padding-bottom: 14px !important;
       overflow: hidden;
     }
     body.game-viewport-lock #view-game {
@@ -259,9 +259,9 @@
     /* Compact Reference Banner */
     body.game-viewport-lock #ref-canvas,
     body.game-viewport-lock #ref-canvas-box {
-      width: 96px !important;
-      height: 96px !important;
-      border-radius: 18px !important;
+      width: 112px !important;
+      height: 112px !important;
+      border-radius: 20px !important;
     }
     body.game-viewport-lock #ref-title {
       font-size: 0.95rem !important;
@@ -4460,7 +4460,12 @@
     function updateAppViewportHeight() {
       const vvH = window.visualViewport ? window.visualViewport.height : 0;
       const inH = window.innerHeight || document.documentElement.clientHeight || 667;
-      const vh = Math.floor(vvH > 200 ? Math.min(vvH, inH) : inH);
+      let vh = Math.floor(vvH > 200 ? Math.min(vvH, inH) : inH);
+      // On iOS Safari, reserve clearance so the bottom toolbar & Submit button NEVER sit behind Safari's bottom search bar
+      const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent || '');
+      if (isIOS && vh > 500) {
+        vh = vh - 24;
+      }
       if (vh > 200) {
         document.documentElement.style.setProperty('--app-h', vh + 'px');
       }
