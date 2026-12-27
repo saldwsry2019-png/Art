@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>رسّام التحدي — لعبة تطابق الرسم المباشرة</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -161,16 +162,27 @@
     }
 
     /* Fixed zero-scroll single-screen viewport during drawing gameplay (Solo + Online) */
-    html.game-viewport-lock,
+    html.game-viewport-lock {
+      height: 100%;
+      height: var(--app-h, 100vh);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
     body.game-viewport-lock {
-      height: 100dvh;
-      max-height: 100dvh;
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      height: var(--app-h, 100vh);
+      max-height: var(--app-h, 100vh);
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
-    }
-    body.game-viewport-lock {
+      display: -webkit-flex;
       display: flex;
+      -webkit-flex-direction: column;
       flex-direction: column;
     }
     body.game-viewport-lock > header {
@@ -290,8 +302,9 @@
       overflow: hidden;
     }
     body.game-viewport-lock #single-draw-area > .card-soft:first-child {
+      -webkit-flex: 1 1 0%;
       flex: 1 1 0%;
-      min-height: 150px;
+      min-height: 165px;
       display: flex;
       flex-direction: column;
       margin-bottom: 5px !important;
@@ -299,8 +312,9 @@
       border-radius: 18px !important;
     }
     body.game-viewport-lock #draw-canvas-wrap {
+      -webkit-flex: 1 1 0%;
       flex: 1 1 0%;
-      min-height: 140px;
+      min-height: 155px;
       height: 100%;
       aspect-ratio: auto !important;
       max-height: none !important;
@@ -3278,11 +3292,15 @@
       });
       document.getElementById('btn-exit-game').classList.toggle('hidden', name === 'home');
       const lockViewport = (name === 'game' && !(state.mode === 'multi' && state.multiStyle === 'split'));
+      updateAppViewportHeight();
       document.documentElement.classList.toggle('game-viewport-lock', lockViewport);
       document.body.classList.toggle('game-viewport-lock', lockViewport);
       if (lockViewport) {
         window.scrollTo(0, 0);
-        requestAnimationFrame(() => resizeSingleCanvas());
+        requestAnimationFrame(() => {
+          updateAppViewportHeight();
+          resizeSingleCanvas();
+        });
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -4407,13 +4425,23 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function updateAppViewportHeight() {
+      const vh = Math.floor((window.visualViewport && window.visualViewport.height) || window.innerHeight || document.documentElement.clientHeight || 667);
+      if (vh > 200) {
+        document.documentElement.style.setProperty('--app-h', vh + 'px');
+      }
+    }
+    updateAppViewportHeight();
+
     const handleViewportResize = () => {
+      updateAppViewportHeight();
       if (state.view === 'game') {
         if (state.mode === 'multi' && state.multiStyle === 'split') state.splitControllers.forEach(c => c.resize && c.resize());
         else resizeSingleCanvas();
       }
     };
     window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 120));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', handleViewportResize);
 
     window.addEventListener('load', () => {
