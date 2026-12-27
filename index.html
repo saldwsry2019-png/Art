@@ -160,7 +160,7 @@
       transform-origin: 50% 50%;
     }
 
-    /* Fixed zero-scroll single-screen viewport during drawing gameplay */
+    /* Fixed zero-scroll single-screen viewport during drawing gameplay (Solo + Online) */
     html.game-viewport-lock,
     body.game-viewport-lock {
       height: 100dvh;
@@ -175,16 +175,30 @@
     }
     body.game-viewport-lock > header {
       flex-shrink: 0;
-      padding-top: 6px !important;
+      padding-top: 4px !important;
       padding-bottom: 2px !important;
+    }
+    body.game-viewport-lock > header .w-10.h-10 {
+      width: 30px !important;
+      height: 30px !important;
+      border-radius: 10px !important;
+    }
+    body.game-viewport-lock > header #btn-exit-game {
+      height: 30px !important;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      border-radius: 10px !important;
+    }
+    body.game-viewport-lock > header #btn-logo-home span:last-child {
+      display: none !important;
     }
     body.game-viewport-lock > main {
       flex: 1 1 0%;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding-top: 4px !important;
-      padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+      padding-top: 3px !important;
+      padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
       overflow: hidden;
     }
     body.game-viewport-lock #view-game {
@@ -196,29 +210,78 @@
     }
     body.game-viewport-lock #view-game > .card-soft {
       flex-shrink: 0;
-      margin-bottom: 6px !important;
-      padding: 8px 10px !important;
+      margin-bottom: 5px !important;
+      padding: 6px 8px !important;
+      border-radius: 18px !important;
     }
-    body.game-viewport-lock #ref-canvas {
-      width: 78px !important;
-      height: 78px !important;
+    /* Keep Top HUD on ONE single crisp horizontal row so it never wastes 2 rows */
+    body.game-viewport-lock #view-game > .card-soft:first-child {
+      flex-wrap: nowrap !important;
+      gap: 4px !important;
+      padding: 5px 8px !important;
     }
+    body.game-viewport-lock #hud-round,
+    body.game-viewport-lock #hud-player-pill,
+    body.game-viewport-lock #hud-live-match-wrap {
+      padding: 2px 7px !important;
+      font-size: 11px !important;
+      border-radius: 10px !important;
+      white-space: nowrap;
+    }
+    body.game-viewport-lock #hud-live-match {
+      font-size: 12px !important;
+    }
+    body.game-viewport-lock #hud-timer {
+      font-size: 13px !important;
+      min-width: 36px !important;
+    }
+    body.game-viewport-lock #timer-bar {
+      min-width: 0;
+    }
+    body.game-viewport-lock #view-game > .card-soft:first-child .w-20 {
+      width: 38px !important;
+      height: 7px !important;
+    }
+    /* Compact Reference Banner */
+    body.game-viewport-lock #ref-canvas,
     body.game-viewport-lock #ref-canvas-box {
-      width: 78px !important;
-      height: 78px !important;
+      width: 64px !important;
+      height: 64px !important;
+      border-radius: 14px !important;
     }
     body.game-viewport-lock #ref-title {
-      font-size: 1.05rem !important;
-      line-height: 1.2 !important;
+      font-size: 0.95rem !important;
+      line-height: 1.15 !important;
     }
     body.game-viewport-lock #ref-hint-sub {
-      font-size: 11px !important;
-      margin-top: 2px !important;
+      display: none !important;
     }
+    body.game-viewport-lock #ref-colors-strip {
+      margin-top: 4px !important;
+      gap: 4px !important;
+    }
+    body.game-viewport-lock #ref-colors-strip button {
+      padding: 1px 7px !important;
+      font-size: 10.5px !important;
+    }
+    /* Ultra-compact Horizontal Live Opponents Strip in Online Mode */
     body.game-viewport-lock #online-opponents-panel {
-      padding: 6px 8px !important;
-      margin-bottom: 6px !important;
+      padding: 5px 8px !important;
+      margin-bottom: 5px !important;
     }
+    body.game-viewport-lock #online-opponents-panel > div:first-child {
+      margin-bottom: 4px !important;
+    }
+    body.game-viewport-lock #online-opponents-grid {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      gap: 6px !important;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* Drawing Area gets ALL remaining vertical space! */
     body.game-viewport-lock #single-draw-area {
       flex: 1 1 0%;
       min-height: 0;
@@ -228,37 +291,56 @@
     }
     body.game-viewport-lock #single-draw-area > .card-soft:first-child {
       flex: 1 1 0%;
-      min-height: 0;
+      min-height: 150px;
       display: flex;
       flex-direction: column;
-      margin-bottom: 6px !important;
-      padding: 6px !important;
+      margin-bottom: 5px !important;
+      padding: 5px !important;
+      border-radius: 18px !important;
     }
     body.game-viewport-lock #draw-canvas-wrap {
       flex: 1 1 0%;
-      min-height: 110px;
+      min-height: 140px;
       height: 100%;
       aspect-ratio: auto !important;
       max-height: none !important;
     }
+    /* Compact Single-Row Color Palette + Tight Bottom Toolbar */
     body.game-viewport-lock #single-draw-area > .card-soft:last-child {
       flex-shrink: 0;
-      padding: 8px 10px !important;
+      padding: 7px 8px !important;
       gap: 6px !important;
+      border-radius: 18px !important;
+    }
+    body.game-viewport-lock #color-palette {
+      width: 100%;
+      flex-wrap: nowrap !important;
+      justify-content: space-between !important;
+      gap: 2px !important;
+    }
+    body.game-viewport-lock #color-palette button {
+      width: 26px !important;
+      height: 26px !important;
+      flex-shrink: 0;
+    }
+    body.game-viewport-lock #btn-fill-bg,
+    body.game-viewport-lock #btn-eraser,
+    body.game-viewport-lock #btn-undo,
+    body.game-viewport-lock #btn-clear {
+      height: 32px !important;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+      font-size: 11px !important;
+    }
+    body.game-viewport-lock .brush-size-btn {
+      width: 28px !important;
+      height: 28px !important;
     }
     body.game-viewport-lock #btn-submit-drawing {
-      padding-top: 8px !important;
-      padding-bottom: 8px !important;
-    }
-    @media (max-height: 760px) {
-      body.game-viewport-lock #ref-hint-sub {
-        display: none;
-      }
-      body.game-viewport-lock #ref-canvas,
-      body.game-viewport-lock #ref-canvas-box {
-        width: 68px !important;
-        height: 68px !important;
-      }
+      padding-top: 7px !important;
+      padding-bottom: 7px !important;
+      font-size: 14px !important;
+      border-radius: 14px !important;
     }
   </style>
 </head>
@@ -2758,16 +2840,16 @@
 
       others.forEach(op => {
         const card = document.createElement('div');
-        card.className = 'bg-white border-2 border-rose-100 rounded-2xl p-2 shadow-xs flex flex-col gap-1.5';
+        card.className = 'w-[104px] sm:w-[128px] shrink-0 bg-white border border-rose-200/80 rounded-xl p-1.5 shadow-xs flex flex-col gap-1';
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-1 text-xs">
-            <div class="flex items-center gap-1 min-w-0">
+          <div class="flex items-center justify-between gap-1 text-[10px]">
+            <div class="flex items-center gap-0.5 min-w-0">
               <span>${op.avatar}</span>
               <span class="font-black text-slate-800 truncate">${escapeHtml(op.name)}</span>
             </div>
-            <span data-op-score="${op.id}" class="px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-black tabular-nums shrink-0">٠٪</span>
+            <span data-op-score="${op.id}" class="px-1 py-0.5 rounded-md bg-slate-100 text-slate-700 font-black tabular-nums shrink-0">٠٪</span>
           </div>
-          <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-200">
+          <div class="relative w-full h-[52px] sm:h-[68px] rounded-lg overflow-hidden border border-slate-200">
             <canvas data-op-canvas="${op.id}" width="240" height="180" class="w-full h-full block"></canvas>
             <span data-op-done="${op.id}" class="hidden absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-black">انتهى ✓</span>
           </div>
