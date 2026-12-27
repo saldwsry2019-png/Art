@@ -174,7 +174,8 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: auto;
+      height: var(--app-h, 100%);
+      max-height: var(--app-h, 100%);
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
@@ -208,7 +209,7 @@
       display: flex;
       flex-direction: column;
       padding-top: 3px !important;
-      padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+      padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
       overflow: hidden;
     }
     body.game-viewport-lock #view-game {
@@ -302,7 +303,7 @@
     body.game-viewport-lock #single-draw-area > .card-soft:first-child {
       -webkit-flex: 1 1 0%;
       flex: 1 1 0%;
-      min-height: 110px;
+      min-height: 90px;
       display: flex;
       flex-direction: column;
       margin-bottom: 5px !important;
@@ -312,7 +313,7 @@
     body.game-viewport-lock #draw-canvas-wrap {
       -webkit-flex: 1 1 0%;
       flex: 1 1 0%;
-      min-height: 100px;
+      min-height: 85px;
       height: 100%;
       aspect-ratio: auto !important;
       max-height: none !important;
@@ -4453,7 +4454,9 @@
     }
 
     function updateAppViewportHeight() {
-      const vh = Math.floor((window.visualViewport && window.visualViewport.height) || window.innerHeight || document.documentElement.clientHeight || 667);
+      const vvH = window.visualViewport ? window.visualViewport.height : 0;
+      const inH = window.innerHeight || document.documentElement.clientHeight || 667;
+      const vh = Math.floor(vvH > 200 ? Math.min(vvH, inH) : inH);
       if (vh > 200) {
         document.documentElement.style.setProperty('--app-h', vh + 'px');
       }
