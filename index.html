@@ -174,8 +174,7 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: var(--app-h, 100%);
-      max-height: var(--app-h, 100%);
+      height: auto;
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
@@ -209,7 +208,7 @@
       display: flex;
       flex-direction: column;
       padding-top: 3px !important;
-      padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+      padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
       overflow: hidden;
     }
     body.game-viewport-lock #view-game {
@@ -256,9 +255,9 @@
     /* Compact Reference Banner */
     body.game-viewport-lock #ref-canvas,
     body.game-viewport-lock #ref-canvas-box {
-      width: 64px !important;
-      height: 64px !important;
-      border-radius: 14px !important;
+      width: 88px !important;
+      height: 88px !important;
+      border-radius: 16px !important;
     }
     body.game-viewport-lock #ref-title {
       font-size: 0.95rem !important;
@@ -303,7 +302,8 @@
     body.game-viewport-lock #single-draw-area > .card-soft:first-child {
       -webkit-flex: 1 1 0%;
       flex: 1 1 0%;
-      min-height: 90px;
+      min-height: 0 !important;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       margin-bottom: 5px !important;
@@ -313,7 +313,7 @@
     body.game-viewport-lock #draw-canvas-wrap {
       -webkit-flex: 1 1 0%;
       flex: 1 1 0%;
-      min-height: 85px;
+      min-height: 0 !important;
       height: 100%;
       aspect-ratio: auto !important;
       max-height: none !important;
@@ -765,7 +765,7 @@
       <div id="single-draw-area">
         <div class="card-soft p-2.5 sm:p-3.5 mb-3">
           <div id="draw-canvas-wrap" class="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-[430px] mx-auto rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner transition-colors duration-200" style="background-color: #FFFFFF;">
-            <canvas id="draw-canvas" class="sketch-paper w-full h-full block"></canvas>
+            <canvas id="draw-canvas" class="sketch-paper absolute inset-0 w-full h-full block"></canvas>
             <div id="canvas-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-400/70 text-sm sm:text-base font-extrabold select-none">
               ابدأ الرسم هنا بإصبعك أو الفأرة ✏️
             </div>
