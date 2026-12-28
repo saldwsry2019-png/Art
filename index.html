@@ -397,6 +397,50 @@
 </head>
 <body class="antialiased selection:bg-orange-200 selection:text-slate-900">
 
+  <!-- Live Opponent Zoom Modal (Tap opponent card to enlarge, tap again to restore) -->
+  <div id="opponent-zoom-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bg-white rounded-3xl p-3.5 shadow-2xl border-2 border-amber-200 flex flex-col gap-2.5 animate-pop">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="zoom-op-avatar" class="text-2xl shrink-0">🦁</span>
+          <div class="min-w-0">
+            <div id="zoom-op-name" class="text-sm sm:text-base font-black text-slate-800 truncate">اللاعب</div>
+            <div id="zoom-op-status" class="text-[11px] font-bold text-rose-500 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-rose-500 live-dot"></span>
+              <span>يرسم الآن مباشرة...</span>
+            </div>
+          </div>
+        </div>
+        <span id="zoom-op-score" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 text-sm font-black tabular-nums shrink-0">٠٪</span>
+      </div>
+      <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner bg-white">
+        <canvas id="opponent-zoom-canvas" width="480" height="360" class="w-full h-full block"></canvas>
+      </div>
+      <div class="text-center text-xs font-extrabold text-slate-400">
+        👆 اضغط على الرسمة مرة ثانية للعودة للحجم الطبيعي
+      </div>
+    </div>
+  </div>
+
+  <!-- Reference Drawing Tap-to-Zoom Modal -->
+  <div id="ref-zoom-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-4 shadow-2xl border-2 border-amber-300 flex flex-col items-center gap-3 animate-pop">
+      <div class="w-full flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold shrink-0">✨ الرسمة المطلوبة</span>
+          <h3 id="ref-zoom-title" class="text-base sm:text-lg font-black text-slate-800 truncate">الرسمة</h3>
+        </div>
+        <span id="ref-zoom-diff" class="px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-black shrink-0">متوسط</span>
+      </div>
+      <div class="w-full max-w-[320px] aspect-square rounded-2xl overflow-hidden border-2 border-amber-300 shadow-inner bg-white flex items-center justify-center">
+        <canvas id="ref-zoom-canvas" width="480" height="480" class="w-full h-full object-contain block"></canvas>
+      </div>
+      <div class="text-center text-xs font-extrabold text-slate-400">
+        👆 اضغط على الرسمة مرة ثانية للعودة للحجم الطبيعي
+      </div>
+    </div>
+  </div>
+
   <!-- Toast notification -->
   <div id="toast" class="toast-banner bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2">
     <span id="toast-icon">✨</span>
@@ -500,13 +544,25 @@
           </div>
         </div>
 
-        <!-- Drawing Category Selector -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 mb-5">
-          <span class="block text-xs font-extrabold text-slate-500 mb-2">نوع الرسومات (٤٢ رسمة ملوّنة)</span>
-          <div id="category-selector" class="grid grid-cols-3 gap-2">
-            <button type="button" data-cat="all" class="py-2 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700 pill-selected transition">🎨 الكل (مختلط)</button>
-            <button type="button" data-cat="abstract" class="py-2 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition">🔷 هندسية وخلفيات</button>
-            <button type="button" data-cat="classic" class="py-2 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition">⭐ أشكال معروفة</button>
+        <!-- Drawing Category & Difficulty Selectors -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5">
+            <span class="block text-xs font-extrabold text-slate-500 mb-2">نوع الرسومات (٧٥ رسمة ملوّنة)</span>
+            <div id="category-selector" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-cat="all" class="py-2 px-1.5 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 pill-selected transition">🎨 الكل</button>
+              <button type="button" data-cat="abstract" class="py-2 px-1.5 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50 transition">🔷 هندسية</button>
+              <button type="button" data-cat="classic" class="py-2 px-1.5 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50 transition">⭐ معروفة</button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5">
+            <span class="block text-xs font-extrabold text-slate-500 mb-2">مستوى صعوبة الرسومات</span>
+            <div id="difficulty-selector" class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-diff="random" class="py-2 px-1 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 pill-selected transition">🎲 عشوائي</button>
+              <button type="button" data-diff="easy" class="py-2 px-1 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50 transition">🟢 سهل</button>
+              <button type="button" data-diff="medium" class="py-2 px-1 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50 transition">🟡 متوسط</button>
+              <button type="button" data-diff="hard" class="py-2 px-1 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50 transition">🔴 صعب</button>
+            </div>
           </div>
         </div>
 
@@ -771,8 +827,9 @@
       <!-- Reference Drawing Banner AT THE TOP -->
       <div class="card-soft p-3 sm:p-4 mb-3 bg-gradient-to-r from-amber-50/90 via-white to-teal-50/80 border-2 border-amber-200/80">
         <div class="flex items-center justify-center gap-4 sm:gap-6">
-          <div id="ref-canvas-box" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white border-2 border-amber-300 shadow-inner flex items-center justify-center overflow-hidden shrink-0">
+          <div id="ref-canvas-box" title="اضغط لتكبير الرسمة الأصلية" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white border-2 border-amber-300 hover:border-amber-500 active:scale-95 transition shadow-inner flex items-center justify-center overflow-hidden shrink-0 cursor-pointer">
             <canvas id="ref-canvas" width="240" height="240" class="w-full h-full object-contain"></canvas>
+            <span class="pointer-events-none absolute bottom-1 left-1 px-1 rounded bg-white/85 text-[10px] font-black text-slate-600 shadow-xs">🔍</span>
           </div>
           <div class="text-right">
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold mb-1">
@@ -812,7 +869,7 @@
                 <span class="text-2xl animate-bounce">⏳</span>
                 <h3 class="text-base font-black text-slate-800">تم اعتماد رسمتك!</h3>
               </div>
-              <p class="text-[11px] sm:text-xs font-bold text-slate-500 mt-0.5">بانتظار بقية اللاعبين... تقدر تشوفهم لايف بالأعلى!</p>
+              <p class="text-[11px] sm:text-xs font-bold text-slate-500 mt-0.5">بانتظار بقية اللاعبين... اضغط على رسمة أي صديق بالأعلى لتكبيرها 🔍</p>
               <button id="btn-online-back-to-draw" type="button" class="mt-2.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-white text-xs sm:text-sm font-black shadow-md transition flex items-center gap-1.5">
                 <span>✏️</span>
                 <span>ارجع للرسمة للتعديل</span>
@@ -852,18 +909,21 @@
             </div>
           </div>
 
-          <!-- Row 3: Quick Tools (Eraser/Undo/Clear) + Submit / Back-to-Edit Button -->
+          <!-- Row 3: Quick Tools (Eraser/Undo/Redo/Clear) + Submit / Back-to-Edit Button -->
           <div class="flex items-center gap-1.5">
-            <button id="btn-eraser" type="button" title="ممحاة" class="px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
+            <button id="btn-eraser" type="button" title="ممحاة" class="px-2 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
               <span>🧽</span><span class="hidden sm:inline">ممحاة</span>
             </button>
-            <button id="btn-undo" type="button" title="تراجع" class="px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
+            <button id="btn-undo" type="button" title="تراجع خطوة للخلف" class="px-2 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
               <span>↩️</span><span class="hidden sm:inline">تراجع</span>
             </button>
-            <button id="btn-clear" type="button" title="مسح" class="px-2.5 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
+            <button id="btn-redo" type="button" title="إعادة خطوة للأمام" class="px-2 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1 shrink-0 opacity-40">
+              <span>↪️</span><span class="hidden sm:inline">إعادة</span>
+            </button>
+            <button id="btn-clear" type="button" title="مسح" class="px-2 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
               <span>🗑️</span><span class="hidden sm:inline">مسح</span>
             </button>
-            <button id="btn-submit-drawing" type="button" class="btn-primary flex-1 h-9 sm:h-10 px-4 rounded-xl text-xs sm:text-base font-black flex items-center justify-center gap-1.5">
+            <button id="btn-submit-drawing" type="button" class="btn-primary flex-1 h-9 sm:h-10 px-3 rounded-xl text-xs sm:text-base font-black flex items-center justify-center gap-1.5">
               <span>✅</span>
               <span>انتهيت — اعتمد النتيجة!</span>
             </button>
@@ -1632,8 +1692,457 @@
           ctx.moveTo(0.68 * s, 0.34 * s); ctx.lineTo(0.72 * s, 0.22 * s);
           ctx.stroke();
         }
+      },
+      // ==================== 11 NEW EASY DRAWINGS ====================
+      {
+        id: 'easy_check', name: 'علامة صح', emoji: '✅', cat: 'abstract', diff: 'easy',
+        bgColor: null, colors: [C.green], colorSizes: { [C.green]: 40 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.095 * s; ctx.strokeStyle = C.green;
+          ctx.beginPath(); ctx.moveTo(0.20 * s, 0.54 * s); ctx.lineTo(0.42 * s, 0.76 * s); ctx.lineTo(0.82 * s, 0.26 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_arrow_up', name: 'سهم للأعلى', emoji: '⬆️', cat: 'abstract', diff: 'easy',
+        bgColor: C.yellow, colors: [C.blue], colorSizes: { [C.blue]: 40 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.092 * s; ctx.strokeStyle = C.blue;
+          ctx.beginPath();
+          ctx.moveTo(0.5 * s, 0.82 * s); ctx.lineTo(0.5 * s, 0.20 * s);
+          ctx.moveTo(0.26 * s, 0.44 * s); ctx.lineTo(0.5 * s, 0.20 * s); ctx.lineTo(0.74 * s, 0.44 * s);
+          ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_hourglass', name: 'ساعة رملية بسيطة', emoji: '⏳', cat: 'abstract', diff: 'easy',
+        bgColor: null, colors: [C.purple, C.orange], colorSizes: { [C.purple]: 20, [C.orange]: 20 },
+        draw(ctx, s) {
+          ctx.strokeStyle = C.purple;
+          ctx.beginPath();
+          ctx.moveTo(0.24 * s, 0.18 * s); ctx.lineTo(0.76 * s, 0.18 * s); ctx.lineTo(0.5 * s, 0.5 * s); ctx.closePath();
+          ctx.moveTo(0.5 * s, 0.5 * s); ctx.lineTo(0.76 * s, 0.82 * s); ctx.lineTo(0.24 * s, 0.82 * s); ctx.closePath();
+          ctx.stroke();
+          ctx.strokeStyle = C.orange;
+          ctx.beginPath(); ctx.moveTo(0.36 * s, 0.74 * s); ctx.lineTo(0.64 * s, 0.74 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_balloon', name: 'بالون طائر', emoji: '🎈', cat: 'classic', diff: 'easy',
+        bgColor: null, colors: [C.red, C.black], colorSizes: { [C.red]: 40, [C.black]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.09 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.ellipse(0.5 * s, 0.38 * s, 0.22 * s, 0.26 * s, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.black;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.65 * s); ctx.quadraticCurveTo(0.42 * s, 0.78 * s, 0.54 * s, 0.90 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_cup', name: 'كوب قهوة', emoji: '☕', cat: 'classic', diff: 'easy',
+        bgColor: null, colors: [C.brown, C.orange], colorSizes: { [C.brown]: 20, [C.orange]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.brown;
+          ctx.strokeRect(0.24 * s, 0.42 * s, 0.42 * s, 0.40 * s);
+          ctx.beginPath(); ctx.arc(0.66 * s, 0.62 * s, 0.12 * s, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+          ctx.lineWidth = 0.026 * s; ctx.strokeStyle = C.orange;
+          ctx.beginPath();
+          ctx.moveTo(0.36 * s, 0.32 * s); ctx.quadraticCurveTo(0.32 * s, 0.22 * s, 0.38 * s, 0.14 * s);
+          ctx.moveTo(0.52 * s, 0.32 * s); ctx.quadraticCurveTo(0.48 * s, 0.22 * s, 0.54 * s, 0.14 * s);
+          ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_umbrella', name: 'مظلة مطر', emoji: '☂️', cat: 'classic', diff: 'easy',
+        bgColor: C.cyan, colors: [C.pink, C.black], colorSizes: { [C.pink]: 40, [C.black]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.09 * s; ctx.strokeStyle = C.pink;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.48 * s, 0.34 * s, Math.PI, 0, false); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.black;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.48 * s); ctx.lineTo(0.5 * s, 0.82 * s); ctx.arc(0.42 * s, 0.82 * s, 0.08 * s, 0, Math.PI, false); ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_glasses', name: 'نظارة شمسية', emoji: '🕶️', cat: 'classic', diff: 'easy',
+        bgColor: null, colors: [C.black, C.cyan], colorSizes: { [C.black]: 20, [C.cyan]: 40 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.cyan;
+          ctx.beginPath(); ctx.arc(0.30 * s, 0.52 * s, 0.16 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0.70 * s, 0.52 * s, 0.16 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.black;
+          ctx.beginPath(); ctx.moveTo(0.46 * s, 0.50 * s); ctx.lineTo(0.54 * s, 0.50 * s); ctx.moveTo(0.14 * s, 0.48 * s); ctx.lineTo(0.08 * s, 0.44 * s); ctx.moveTo(0.86 * s, 0.48 * s); ctx.lineTo(0.92 * s, 0.44 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_key', name: 'مفتاح ذهبي', emoji: '🔑', cat: 'classic', diff: 'easy',
+        bgColor: C.black, colors: [C.yellow], colorSizes: { [C.yellow]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.055 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.arc(0.28 * s, 0.5 * s, 0.14 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0.42 * s, 0.5 * s); ctx.lineTo(0.84 * s, 0.5 * s);
+          ctx.moveTo(0.68 * s, 0.5 * s); ctx.lineTo(0.68 * s, 0.64 * s);
+          ctx.moveTo(0.80 * s, 0.5 * s); ctx.lineTo(0.80 * s, 0.64 * s);
+          ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_lollipop', name: 'مصاصة حلوى', emoji: '🍭', cat: 'classic', diff: 'easy',
+        bgColor: null, colors: [C.pink, C.yellow, C.brown], colorSizes: { [C.pink]: 40, [C.yellow]: 20, [C.brown]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.brown;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.56 * s); ctx.lineTo(0.5 * s, 0.88 * s); ctx.stroke();
+          ctx.lineWidth = 0.09 * s; ctx.strokeStyle = C.pink;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.36 * s, 0.20 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.045 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.36 * s, 0.10 * s, 0, Math.PI * 1.6); ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_plus_ring', name: 'دائرة وزائد', emoji: '➕', cat: 'abstract', diff: 'easy',
+        bgColor: C.blue, colors: [C.white, C.yellow], colorSizes: { [C.white]: 40, [C.yellow]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.088 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.5 * s, 0.34 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.30 * s); ctx.lineTo(0.5 * s, 0.70 * s); ctx.moveTo(0.30 * s, 0.5 * s); ctx.lineTo(0.70 * s, 0.5 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'easy_diamond_dot', name: 'معيّن ونقطة', emoji: '💠', cat: 'abstract', diff: 'easy',
+        bgColor: null, colors: [C.purple, C.pink], colorSizes: { [C.purple]: 20, [C.pink]: 72 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.052 * s; ctx.strokeStyle = C.purple;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.14 * s); ctx.lineTo(0.86 * s, 0.5 * s); ctx.lineTo(0.5 * s, 0.86 * s); ctx.lineTo(0.14 * s, 0.5 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.14 * s; ctx.strokeStyle = C.pink;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.5 * s); ctx.lineTo(0.501 * s, 0.5 * s); ctx.stroke();
+        }
+      },
+      // ==================== 11 NEW MEDIUM DRAWINGS ====================
+      {
+        id: 'med_watermelon', name: 'شريحة بطيخ', emoji: '🍉', cat: 'classic', diff: 'medium',
+        bgColor: null, colors: [C.green, C.red, C.black], colorSizes: { [C.green]: 40, [C.red]: 40, [C.black]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.092 * s; ctx.strokeStyle = C.green;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.36 * s, 0.38 * s, 0.12 * Math.PI, 0.88 * Math.PI, false); ctx.stroke();
+          ctx.lineWidth = 0.088 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.18 * s, 0.44 * s); ctx.lineTo(0.82 * s, 0.44 * s); ctx.arc(0.5 * s, 0.36 * s, 0.28 * s, 0.15 * Math.PI, 0.85 * Math.PI, false); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.032 * s; ctx.strokeStyle = C.black;
+          ctx.beginPath();
+          ctx.moveTo(0.38 * s, 0.54 * s); ctx.lineTo(0.38 * s, 0.56 * s);
+          ctx.moveTo(0.50 * s, 0.58 * s); ctx.lineTo(0.50 * s, 0.60 * s);
+          ctx.moveTo(0.62 * s, 0.54 * s); ctx.lineTo(0.62 * s, 0.56 * s);
+          ctx.stroke();
+        }
+      },
+      {
+        id: 'med_icecream', name: 'آيس كريم مثلّج', emoji: '🍦', cat: 'classic', diff: 'medium',
+        bgColor: C.cyan, colors: [C.orange, C.pink, C.white], colorSizes: { [C.orange]: 20, [C.pink]: 40, [C.white]: 40 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.orange;
+          ctx.beginPath(); ctx.moveTo(0.34 * s, 0.52 * s); ctx.lineTo(0.5 * s, 0.88 * s); ctx.lineTo(0.66 * s, 0.52 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.092 * s; ctx.strokeStyle = C.pink;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.42 * s, 0.18 * s, Math.PI, 0, false); ctx.stroke();
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.26 * s, 0.12 * s, 0, Math.PI * 2); ctx.stroke();
+        }
+      },
+      {
+        id: 'med_fish', name: 'سمكة بحرية', emoji: '🐟', cat: 'classic', diff: 'medium',
+        bgColor: C.blue, colors: [C.orange, C.yellow, C.white], colorSizes: { [C.orange]: 40, [C.yellow]: 20, [C.white]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.088 * s; ctx.strokeStyle = C.orange;
+          ctx.beginPath(); ctx.ellipse(0.46 * s, 0.5 * s, 0.26 * s, 0.17 * s, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.72 * s, 0.5 * s); ctx.lineTo(0.88 * s, 0.34 * s); ctx.lineTo(0.88 * s, 0.66 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.028 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.arc(0.32 * s, 0.46 * s, 0.03 * s, 0, Math.PI * 2); ctx.stroke();
+        }
+      },
+      {
+        id: 'med_butterfly', name: 'فراشة ملوّنة', emoji: '🦋', cat: 'classic', diff: 'medium',
+        bgColor: null, colors: [C.purple, C.pink, C.black], colorSizes: { [C.purple]: 40, [C.pink]: 20, [C.black]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.purple;
+          ctx.beginPath(); ctx.arc(0.32 * s, 0.40 * s, 0.16 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0.68 * s, 0.40 * s, 0.16 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.pink;
+          ctx.beginPath(); ctx.arc(0.36 * s, 0.66 * s, 0.12 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0.64 * s, 0.66 * s, 0.12 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.black;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.28 * s); ctx.lineTo(0.5 * s, 0.78 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'med_sailboat', name: 'قارب شراعي', emoji: '⛵', cat: 'classic', diff: 'medium',
+        bgColor: C.cyan, colors: [C.brown, C.white, C.red], colorSizes: { [C.brown]: 40, [C.white]: 20, [C.red]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.09 * s; ctx.strokeStyle = C.brown;
+          ctx.beginPath(); ctx.moveTo(0.18 * s, 0.68 * s); ctx.lineTo(0.82 * s, 0.68 * s); ctx.lineTo(0.72 * s, 0.82 * s); ctx.lineTo(0.28 * s, 0.82 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.moveTo(0.50 * s, 0.20 * s); ctx.lineTo(0.50 * s, 0.64 * s); ctx.lineTo(0.76 * s, 0.64 * s); ctx.closePath(); ctx.stroke();
+          ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.46 * s, 0.28 * s); ctx.lineTo(0.24 * s, 0.62 * s); ctx.lineTo(0.46 * s, 0.62 * s); ctx.closePath(); ctx.stroke();
+        }
+      },
+      {
+        id: 'med_pizza', name: 'شريحة بيتزا', emoji: '🍕', cat: 'classic', diff: 'medium',
+        bgColor: null, colors: [C.orange, C.yellow, C.red], colorSizes: { [C.orange]: 40, [C.yellow]: 20, [C.red]: 40 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.092 * s; ctx.strokeStyle = C.orange;
+          ctx.beginPath(); ctx.moveTo(0.20 * s, 0.26 * s); ctx.quadraticCurveTo(0.5 * s, 0.16 * s, 0.80 * s, 0.26 * s); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.22 * s, 0.30 * s); ctx.lineTo(0.5 * s, 0.86 * s); ctx.lineTo(0.78 * s, 0.30 * s); ctx.stroke();
+          ctx.lineWidth = 0.09 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath();
+          ctx.moveTo(0.42 * s, 0.42 * s); ctx.lineTo(0.421 * s, 0.42 * s);
+          ctx.moveTo(0.58 * s, 0.46 * s); ctx.lineTo(0.581 * s, 0.46 * s);
+          ctx.moveTo(0.50 * s, 0.64 * s); ctx.lineTo(0.501 * s, 0.64 * s);
+          ctx.stroke();
+        }
+      },
+      {
+        id: 'med_clock', name: 'ساعة حائط', emoji: '🕒', cat: 'classic', diff: 'medium',
+        bgColor: C.yellow, colors: [C.black, C.red, C.blue], colorSizes: { [C.black]: 40, [C.red]: 20, [C.blue]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.088 * s; ctx.strokeStyle = C.black;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.5 * s, 0.34 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.5 * s); ctx.lineTo(0.5 * s, 0.28 * s); ctx.stroke();
+          ctx.lineWidth = 0.026 * s; ctx.strokeStyle = C.blue;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.5 * s); ctx.lineTo(0.70 * s, 0.5 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'med_palm', name: 'نخلة وشمس', emoji: '🌴', cat: 'classic', diff: 'medium',
+        bgColor: C.yellow, colors: [C.brown, C.green, C.orange], colorSizes: { [C.brown]: 40, [C.green]: 20, [C.orange]: 40 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.088 * s; ctx.strokeStyle = C.brown;
+          ctx.beginPath(); ctx.moveTo(0.42 * s, 0.86 * s); ctx.quadraticCurveTo(0.46 * s, 0.62 * s, 0.50 * s, 0.40 * s); ctx.stroke();
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.green;
+          ctx.beginPath();
+          ctx.moveTo(0.50 * s, 0.40 * s); ctx.quadraticCurveTo(0.30 * s, 0.26 * s, 0.18 * s, 0.42 * s);
+          ctx.moveTo(0.50 * s, 0.40 * s); ctx.quadraticCurveTo(0.70 * s, 0.26 * s, 0.82 * s, 0.42 * s);
+          ctx.moveTo(0.50 * s, 0.40 * s); ctx.quadraticCurveTo(0.38 * s, 0.18 * s, 0.26 * s, 0.22 * s);
+          ctx.moveTo(0.50 * s, 0.40 * s); ctx.quadraticCurveTo(0.62 * s, 0.18 * s, 0.74 * s, 0.22 * s);
+          ctx.stroke();
+          ctx.lineWidth = 0.095 * s; ctx.strokeStyle = C.orange;
+          ctx.beginPath(); ctx.moveTo(0.80 * s, 0.20 * s); ctx.lineTo(0.801 * s, 0.20 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'med_triple_tri', name: 'مثلثات متداخلة', emoji: '🔺', cat: 'abstract', diff: 'medium',
+        bgColor: C.black, colors: [C.cyan, C.pink, C.yellow], colorSizes: { [C.cyan]: 40, [C.pink]: 20, [C.yellow]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.cyan;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.14 * s); ctx.lineTo(0.86 * s, 0.82 * s); ctx.lineTo(0.14 * s, 0.82 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.pink;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.34 * s); ctx.lineTo(0.72 * s, 0.74 * s); ctx.lineTo(0.28 * s, 0.74 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.50 * s); ctx.lineTo(0.60 * s, 0.68 * s); ctx.lineTo(0.40 * s, 0.68 * s); ctx.closePath(); ctx.stroke();
+        }
+      },
+      {
+        id: 'med_flag_race', name: 'علم ملون', emoji: '🚩', cat: 'classic', diff: 'medium',
+        bgColor: null, colors: [C.black, C.red, C.green], colorSizes: { [C.black]: 20, [C.red]: 40, [C.green]: 40 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.black;
+          ctx.beginPath(); ctx.moveTo(0.24 * s, 0.16 * s); ctx.lineTo(0.24 * s, 0.88 * s); ctx.stroke();
+          ctx.lineWidth = 0.09 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.28 * s, 0.26 * s); ctx.lineTo(0.78 * s, 0.26 * s); ctx.stroke();
+          ctx.lineWidth = 0.09 * s; ctx.strokeStyle = C.green;
+          ctx.beginPath(); ctx.moveTo(0.28 * s, 0.44 * s); ctx.lineTo(0.78 * s, 0.44 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'med_spiral_duo', name: 'مربعات قطرية', emoji: '🟦', cat: 'abstract', diff: 'medium',
+        bgColor: C.purple, colors: [C.yellow, C.cyan, C.white], colorSizes: { [C.yellow]: 40, [C.cyan]: 20, [C.white]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.088 * s; ctx.strokeStyle = C.yellow;
+          ctx.strokeRect(0.16 * s, 0.16 * s, 0.36 * s, 0.36 * s);
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.cyan;
+          ctx.strokeRect(0.48 * s, 0.48 * s, 0.36 * s, 0.36 * s);
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.moveTo(0.16 * s, 0.84 * s); ctx.lineTo(0.84 * s, 0.16 * s); ctx.stroke();
+        }
+      },
+      // ==================== 11 NEW HARD DRAWINGS ====================
+      {
+        id: 'hard_crown', name: 'تاج ملكي مرصّع', emoji: '👑', cat: 'classic', diff: 'hard',
+        bgColor: C.purple, colors: [C.yellow, C.red, C.cyan, C.white], colorSizes: { [C.yellow]: 40, [C.red]: 40, [C.cyan]: 20, [C.white]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.16 * s, 0.74 * s); ctx.lineTo(0.16 * s, 0.34 * s); ctx.lineTo(0.36 * s, 0.54 * s); ctx.lineTo(0.50 * s, 0.24 * s); ctx.lineTo(0.64 * s, 0.54 * s); ctx.lineTo(0.84 * s, 0.34 * s); ctx.lineTo(0.84 * s, 0.74 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.50 * s, 0.62 * s); ctx.lineTo(0.501 * s, 0.62 * s); ctx.stroke();
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.cyan;
+          ctx.beginPath(); ctx.moveTo(0.30 * s, 0.64 * s); ctx.lineTo(0.301 * s, 0.64 * s); ctx.moveTo(0.70 * s, 0.64 * s); ctx.lineTo(0.701 * s, 0.64 * s); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.moveTo(0.16 * s, 0.82 * s); ctx.lineTo(0.84 * s, 0.82 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_cake', name: 'كعكة عيد ميلاد', emoji: '🎂', cat: 'classic', diff: 'hard',
+        bgColor: null, colors: [C.pink, C.yellow, C.cyan, C.red], colorSizes: { [C.pink]: 40, [C.yellow]: 20, [C.cyan]: 20, [C.red]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.pink;
+          ctx.strokeRect(0.20 * s, 0.52 * s, 0.60 * s, 0.30 * s);
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.20 * s, 0.66 * s); ctx.lineTo(0.80 * s, 0.66 * s); ctx.stroke();
+          ctx.lineWidth = 0.045 * s; ctx.strokeStyle = C.cyan;
+          ctx.beginPath();
+          ctx.moveTo(0.36 * s, 0.34 * s); ctx.lineTo(0.36 * s, 0.50 * s);
+          ctx.moveTo(0.50 * s, 0.30 * s); ctx.lineTo(0.50 * s, 0.50 * s);
+          ctx.moveTo(0.64 * s, 0.34 * s); ctx.lineTo(0.64 * s, 0.50 * s);
+          ctx.stroke();
+          ctx.lineWidth = 0.055 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath();
+          ctx.moveTo(0.36 * s, 0.25 * s); ctx.lineTo(0.361 * s, 0.25 * s);
+          ctx.moveTo(0.50 * s, 0.21 * s); ctx.lineTo(0.501 * s, 0.21 * s);
+          ctx.moveTo(0.64 * s, 0.25 * s); ctx.lineTo(0.641 * s, 0.25 * s);
+          ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_camera', name: 'كاميرا تصوير', emoji: '📷', cat: 'classic', diff: 'hard',
+        bgColor: C.yellow, colors: [C.black, C.cyan, C.red, C.white], colorSizes: { [C.black]: 40, [C.cyan]: 40, [C.red]: 20, [C.white]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.black;
+          ctx.strokeRect(0.14 * s, 0.34 * s, 0.72 * s, 0.46 * s);
+          ctx.beginPath(); ctx.moveTo(0.32 * s, 0.34 * s); ctx.lineTo(0.38 * s, 0.22 * s); ctx.lineTo(0.62 * s, 0.22 * s); ctx.lineTo(0.68 * s, 0.34 * s); ctx.stroke();
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.cyan;
+          ctx.beginPath(); ctx.arc(0.50 * s, 0.57 * s, 0.14 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.74 * s, 0.44 * s); ctx.lineTo(0.741 * s, 0.44 * s); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.arc(0.46 * s, 0.53 * s, 0.04 * s, 0, Math.PI * 2); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_owl', name: 'بومة ليلية', emoji: '🦉', cat: 'classic', diff: 'hard',
+        bgColor: C.black, colors: [C.brown, C.yellow, C.white, C.orange], colorSizes: { [C.brown]: 40, [C.yellow]: 20, [C.white]: 20, [C.orange]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.brown;
+          ctx.beginPath(); ctx.ellipse(0.5 * s, 0.54 * s, 0.28 * s, 0.32 * s, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.arc(0.38 * s, 0.44 * s, 0.10 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0.62 * s, 0.44 * s, 0.10 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.38 * s, 0.44 * s); ctx.lineTo(0.381 * s, 0.44 * s); ctx.moveTo(0.62 * s, 0.44 * s); ctx.lineTo(0.621 * s, 0.44 * s); ctx.stroke();
+          ctx.strokeStyle = C.orange;
+          ctx.beginPath(); ctx.moveTo(0.46 * s, 0.56 * s); ctx.lineTo(0.54 * s, 0.56 * s); ctx.lineTo(0.50 * s, 0.64 * s); ctx.closePath(); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_lighthouse', name: 'منارة بحرية', emoji: '🗼', cat: 'classic', diff: 'hard',
+        bgColor: C.blue, colors: [C.white, C.red, C.yellow, C.cyan], colorSizes: { [C.white]: 40, [C.red]: 40, [C.yellow]: 20, [C.cyan]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.moveTo(0.38 * s, 0.84 * s); ctx.lineTo(0.44 * s, 0.30 * s); ctx.lineTo(0.56 * s, 0.30 * s); ctx.lineTo(0.62 * s, 0.84 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.42 * s, 0.48 * s); ctx.lineTo(0.58 * s, 0.48 * s); ctx.moveTo(0.40 * s, 0.68 * s); ctx.lineTo(0.60 * s, 0.68 * s); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.50 * s, 0.22 * s); ctx.lineTo(0.16 * s, 0.16 * s); ctx.moveTo(0.50 * s, 0.22 * s); ctx.lineTo(0.84 * s, 0.16 * s); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.cyan;
+          ctx.beginPath(); ctx.moveTo(0.12 * s, 0.88 * s); ctx.quadraticCurveTo(0.32 * s, 0.82 * s, 0.50 * s, 0.88 * s); ctx.quadraticCurveTo(0.68 * s, 0.94 * s, 0.88 * s, 0.88 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_robot_pro', name: 'روبوت فضائي', emoji: '🤖', cat: 'classic', diff: 'hard',
+        bgColor: C.black, colors: [C.cyan, C.yellow, C.red, C.green], colorSizes: { [C.cyan]: 20, [C.yellow]: 40, [C.red]: 20, [C.green]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.cyan;
+          ctx.strokeRect(0.24 * s, 0.26 * s, 0.52 * s, 0.42 * s);
+          ctx.strokeRect(0.32 * s, 0.68 * s, 0.36 * s, 0.18 * s);
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.38 * s, 0.42 * s); ctx.lineTo(0.381 * s, 0.42 * s); ctx.moveTo(0.62 * s, 0.42 * s); ctx.lineTo(0.621 * s, 0.42 * s); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.50 * s, 0.26 * s); ctx.lineTo(0.50 * s, 0.14 * s); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.green;
+          ctx.beginPath(); ctx.moveTo(0.36 * s, 0.56 * s); ctx.lineTo(0.64 * s, 0.56 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_palace', name: 'قصر بقباب', emoji: '🕌', cat: 'classic', diff: 'hard',
+        bgColor: C.cyan, colors: [C.white, C.yellow, C.brown, C.green], colorSizes: { [C.white]: 40, [C.yellow]: 20, [C.brown]: 20, [C.green]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.white;
+          ctx.strokeRect(0.22 * s, 0.50 * s, 0.56 * s, 0.34 * s);
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.arc(0.50 * s, 0.48 * s, 0.18 * s, Math.PI, 0, false); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.brown;
+          ctx.beginPath(); ctx.arc(0.50 * s, 0.84 * s, 0.11 * s, Math.PI, 0, false); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.green;
+          ctx.beginPath(); ctx.moveTo(0.22 * s, 0.26 * s); ctx.lineTo(0.22 * s, 0.50 * s); ctx.moveTo(0.78 * s, 0.26 * s); ctx.lineTo(0.78 * s, 0.50 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_guitar', name: 'جيتار كلاسيكي', emoji: '🎸', cat: 'classic', diff: 'hard',
+        bgColor: null, colors: [C.brown, C.orange, C.black, C.yellow], colorSizes: { [C.brown]: 40, [C.orange]: 20, [C.black]: 20, [C.yellow]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.brown;
+          ctx.beginPath(); ctx.arc(0.50 * s, 0.70 * s, 0.18 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.orange;
+          ctx.beginPath(); ctx.arc(0.50 * s, 0.52 * s, 0.12 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.black;
+          ctx.beginPath(); ctx.moveTo(0.50 * s, 0.14 * s); ctx.lineTo(0.50 * s, 0.42 * s); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.arc(0.50 * s, 0.66 * s, 0.05 * s, 0, Math.PI * 2); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_kite_sky', name: 'طائرة ورقية بالغيوم', emoji: '🪁', cat: 'classic', diff: 'hard',
+        bgColor: C.blue, colors: [C.red, C.yellow, C.white, C.green], colorSizes: { [C.red]: 40, [C.yellow]: 20, [C.white]: 10, [C.green]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.082 * s; ctx.strokeStyle = C.red;
+          ctx.beginPath(); ctx.moveTo(0.50 * s, 0.16 * s); ctx.lineTo(0.72 * s, 0.40 * s); ctx.lineTo(0.50 * s, 0.64 * s); ctx.lineTo(0.28 * s, 0.40 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.045 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.50 * s, 0.16 * s); ctx.lineTo(0.50 * s, 0.64 * s); ctx.moveTo(0.28 * s, 0.40 * s); ctx.lineTo(0.72 * s, 0.40 * s); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.white;
+          ctx.beginPath(); ctx.moveTo(0.50 * s, 0.64 * s); ctx.quadraticCurveTo(0.64 * s, 0.78 * s, 0.36 * s, 0.88 * s); ctx.stroke();
+          ctx.lineWidth = 0.05 * s; ctx.strokeStyle = C.green;
+          ctx.beginPath(); ctx.moveTo(0.16 * s, 0.22 * s); ctx.lineTo(0.28 * s, 0.22 * s); ctx.moveTo(0.72 * s, 0.22 * s); ctx.lineTo(0.84 * s, 0.22 * s); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_mandala', name: 'زخرفة هندسية', emoji: '✴️', cat: 'abstract', diff: 'hard',
+        bgColor: C.black, colors: [C.purple, C.cyan, C.yellow, C.pink], colorSizes: { [C.purple]: 40, [C.cyan]: 20, [C.yellow]: 20, [C.pink]: 10 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.082 * s; ctx.strokeStyle = C.purple;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.5 * s, 0.36 * s, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.cyan;
+          ctx.strokeRect(0.26 * s, 0.26 * s, 0.48 * s, 0.48 * s);
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.yellow;
+          ctx.beginPath(); ctx.moveTo(0.5 * s, 0.14 * s); ctx.lineTo(0.86 * s, 0.5 * s); ctx.lineTo(0.5 * s, 0.86 * s); ctx.lineTo(0.14 * s, 0.5 * s); ctx.closePath(); ctx.stroke();
+          ctx.lineWidth = 0.025 * s; ctx.strokeStyle = C.pink;
+          ctx.beginPath(); ctx.arc(0.5 * s, 0.5 * s, 0.12 * s, 0, Math.PI * 2); ctx.stroke();
+        }
+      },
+      {
+        id: 'hard_chess_grid', name: 'مربعات ملونة رباعية', emoji: '🏁', cat: 'abstract', diff: 'hard',
+        bgColor: null, colors: [C.red, C.blue, C.green, C.yellow], colorSizes: { [C.red]: 40, [C.blue]: 40, [C.green]: 20, [C.yellow]: 20 },
+        draw(ctx, s) {
+          ctx.lineWidth = 0.085 * s; ctx.strokeStyle = C.red;
+          ctx.strokeRect(0.16 * s, 0.16 * s, 0.30 * s, 0.30 * s);
+          ctx.strokeStyle = C.blue;
+          ctx.strokeRect(0.54 * s, 0.54 * s, 0.30 * s, 0.30 * s);
+          ctx.lineWidth = 0.048 * s; ctx.strokeStyle = C.green;
+          ctx.strokeRect(0.54 * s, 0.16 * s, 0.30 * s, 0.30 * s);
+          ctx.strokeStyle = C.yellow;
+          ctx.strokeRect(0.16 * s, 0.54 * s, 0.30 * s, 0.30 * s);
+        }
       }
     ];
+
+    // Ensure every shape has a calibrated difficulty tag (easy / medium / hard)
+    SHAPES.forEach((sh, idx) => {
+      if (!sh.diff) {
+        const hasMultiThick = !!sh.colorSizes;
+        const cLen = sh.colors.length;
+        if (!hasMultiThick && cLen <= 3 && !sh.bgColor) sh.diff = 'easy';
+        else if (!hasMultiThick && cLen <= 3 && idx % 2 === 0) sh.diff = 'easy';
+        else if (hasMultiThick || cLen >= 5 || (cLen >= 4 && sh.bgColor)) sh.diff = 'hard';
+        else sh.diff = 'medium';
+      }
+    });
 
     function renderReferenceCanvas(canvas, shape, includeBg = true, lineWidthRatio = 0.048) {
       const ctx = canvas.getContext('2d');
@@ -1818,15 +2327,41 @@
       return vec;
     }
 
-    function cosineSim16(a, b) {
+    function cosineSimVec(a, b) {
       let dot = 0, na = 0, nb = 0;
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < a.length; i++) {
         dot += a[i] * b[i];
         na += a[i] * a[i];
         nb += b[i] * b[i];
       }
       if (na < 1e-6 || nb < 1e-6) return 0;
       return dot / (Math.sqrt(na) * Math.sqrt(nb));
+    }
+
+    // 2D Sobel gradient orientation histogram (4 quadrants x 8 angle bins = 32 dims)
+    // Catches messy scribbles or wrong stroke directions even if pixels are nearby!
+    function computeOrientationHist(grid, size) {
+      const hist = new Float32Array(32);
+      const half = size >> 1;
+      for (let y = 1; y < size - 1; y++) {
+        const qy = y >= half ? 2 : 0;
+        const row = y * size;
+        for (let x = 1; x < size - 1; x++) {
+          const i = row + x;
+          const gx = (grid[i - size + 1] + 2 * grid[i + 1] + grid[i + size + 1])
+                   - (grid[i - size - 1] + 2 * grid[i - 1] + grid[i + size - 1]);
+          const gy = (grid[i + size - 1] + 2 * grid[i + size] + grid[i + size + 1])
+                   - (grid[i - size - 1] + 2 * grid[i - size] + grid[i - size + 1]);
+          const mag = Math.abs(gx) + Math.abs(gy);
+          if (mag < 1) continue;
+          let ang = Math.atan2(gy, gx);
+          if (ang < 0) ang += Math.PI;
+          const bin = Math.min(7, Math.floor((ang / Math.PI) * 8));
+          const q = qy + (x >= half ? 1 : 0);
+          hist[q * 8 + bin] += mag;
+        }
+      }
+      return hist;
     }
 
     function getCachedReference(shape) {
@@ -1837,6 +2372,23 @@
       const ref = extractNormalizedColorGrid(refTmp, EVAL_GRID, null);
       const { dist, nearest } = computeDistanceAndNearest(ref.grid, EVAL_GRID);
       const refQuad = computeQuadrantVector(ref.grid, EVAL_GRID);
+      const refOrient = computeOrientationHist(ref.grid, EVAL_GRID);
+
+      // Count reference pixels belonging to each required color for Per-Color Layer Verification
+      const refColorCounts = {};
+      const colorRgbs = shape.colors.map(hex => ({ hex, rgb: hexToRgb(hex) }));
+      colorRgbs.forEach(c => { refColorCounts[c.hex] = 0; });
+      const total = EVAL_GRID * EVAL_GRID;
+      for (let i = 0; i < total; i++) {
+        if (!ref.grid[i]) continue;
+        const r = ref.rgba[i * 4], g = ref.rgba[i * 4 + 1], b = ref.rgba[i * 4 + 2];
+        let bestHex = null, bestSim = 0.55;
+        for (const c of colorRgbs) {
+          const sim = colorSimilarity(r, g, b, c.rgb[0], c.rgb[1], c.rgb[2]);
+          if (sim > bestSim) { bestSim = sim; bestHex = c.hex; }
+        }
+        if (bestHex) refColorCounts[bestHex]++;
+      }
 
       // Build 64x64 reference background mask for exact pixel-level background scoring
       const refBgTmp = document.createElement('canvas');
@@ -1849,7 +2401,7 @@
         if (bgData[i * 4 + 3] < 24) { bgMask64[i] = 1; bgMaskCount++; }
       }
 
-      cachedRefData = { shapeId: shape.id, ref, distToRef: dist, nearestRef: nearest, refQuad, bgMask64, bgMaskCount };
+      cachedRefData = { shapeId: shape.id, ref, distToRef: dist, nearestRef: nearest, refQuad, refOrient, refColorCounts, bgMask64, bgMaskCount };
       return cachedRefData;
     }
 
@@ -1879,7 +2431,7 @@
     }
 
     function evaluateDrawingMatch(userCanvas, shape, userBgColor = '#FFFFFF', includeImages = true) {
-      const { ref, distToRef, nearestRef, refQuad, bgMask64, bgMaskCount } = getCachedReference(shape);
+      const { ref, distToRef, nearestRef, refQuad, refOrient, refColorCounts, bgMask64, bgMaskCount } = getCachedReference(shape);
       const targetBg = shape.bgColor || '#FFFFFF';
       const [tr, tg, tb] = hexToRgb(targetBg);
 
@@ -1911,8 +2463,8 @@
       }
 
       const { dist: distToUsr, nearest: nearestUsr } = computeDistanceAndNearest(usr.grid, EVAL_GRID);
-      // Strict geometric tolerance (sigma = 2.4 on 128x128 grid)
-      const sigma = 2.45, twoSigmaSq = 2 * sigma * sigma, total = EVAL_GRID * EVAL_GRID;
+      // Ultra-strict geometric tolerance (sigma = 2.15 on 128x128 grid)
+      const sigma = 2.15, twoSigmaSq = 2 * sigma * sigma, total = EVAL_GRID * EVAL_GRID;
 
       let precSum = 0, colorPrecSum = 0, colorSumUsr = 0, colorWeightUsr = 0;
       for (let i = 0; i < total; i++) {
@@ -1963,35 +2515,64 @@
       const colorAccRef = colorWeightRef > 0.5 ? (colorSumRef / colorWeightRef) : 0;
       const strokeColorRaw = (colorAccUsr + colorAccRef) * 0.5;
 
-      // 4x4 Spatial Quadrant Correlation (catches missing halves / asymmetric errors)
+      // 4x4 Spatial Quadrant Correlation + Sobel Edge Orientation Alignment
       const usrQuad = computeQuadrantVector(usr.grid, EVAL_GRID);
-      const quadCorr = cosineSim16(refQuad, usrQuad);
+      const quadCorr = cosineSimVec(refQuad, usrQuad);
+      const usrOrient = computeOrientationHist(usr.grid, EVAL_GRID);
+      const orientSim = cosineSimVec(refOrient, usrOrient);
+
+      // Per-Color Layer Completeness & Stroke-Thickness Proportion Check
+      const colorRgbs = shape.colors.map(hex => ({ hex, rgb: hexToRgb(hex) }));
+      const usrColorCounts = {};
+      colorRgbs.forEach(c => { usrColorCounts[c.hex] = 0; });
+      for (let i = 0; i < total; i++) {
+        if (!usr.grid[i]) continue;
+        const r = usr.rgba[i * 4], g = usr.rgba[i * 4 + 1], b = usr.rgba[i * 4 + 2];
+        let bestHex = null, bestSim = 0.52;
+        for (const c of colorRgbs) {
+          const sim = colorSimilarity(r, g, b, c.rgb[0], c.rgb[1], c.rgb[2]);
+          if (sim > bestSim) { bestSim = sim; bestHex = c.hex; }
+        }
+        if (bestHex) usrColorCounts[bestHex]++;
+      }
+      let perColorLayerSum = 0, activeColors = 0;
+      for (const c of colorRgbs) {
+        const refC = refColorCounts[c.hex] || 0;
+        if (refC < 8) continue;
+        activeColors++;
+        const usrC = usrColorCounts[c.hex] || 0;
+        const ratio = usrC / refC;
+        // Reward matching ink proportion per color (catches missing thin colors & swapped thick/thin lines!)
+        const layerScore = ratio <= 1 ? Math.pow(ratio, 0.75) : Math.max(0.25, 1.0 - (ratio - 1.0) * 0.35);
+        perColorLayerSum += layerScore;
+      }
+      const perColorLayerScore = activeColors > 0 ? (perColorLayerSum / activeColors) : 1.0;
 
       // Strict aspect ratio lock
       const aspectRatio = Math.min(ref.aspect, usr.aspect) / Math.max(ref.aspect, usr.aspect);
-      const aspectFactor = 0.28 + 0.72 * Math.pow(aspectRatio, 1.45);
+      const aspectFactor = 0.25 + 0.75 * Math.pow(aspectRatio, 1.5);
 
       // Strict ink-density & hollow-vs-fill guard
       const inkRatio = usr.count / Math.max(1, ref.count);
       let inkGuard = 1.0;
-      if (inkRatio > 1.75) inkGuard = Math.max(0.12, 1.0 - (inkRatio - 1.75) * 0.36);
-      else if (inkRatio < 0.42) inkGuard = Math.max(0.18, inkRatio / 0.42);
+      if (inkRatio > 1.70) inkGuard = Math.max(0.10, 1.0 - (inkRatio - 1.70) * 0.38);
+      else if (inkRatio < 0.44) inkGuard = Math.max(0.16, inkRatio / 0.44);
 
       // Tiny-doodle guard (penalize drawing a tiny dot in the corner)
       const sizeGuard = usr.sizeFraction < 0.14 ? Math.max(0.45, usr.sizeFraction / 0.14) : 1.0;
 
       const shapeF1 = (2 * precisionRaw * coverageRaw) / Math.max(1e-6, precisionRaw + coverageRaw);
-      const shapeScore = shapeF1 * aspectFactor * inkGuard * sizeGuard * (0.45 + 0.55 * quadCorr);
-      const strictColorScore = colorAwareF1 * aspectFactor * inkGuard * sizeGuard;
+      const shapeScore = shapeF1 * aspectFactor * inkGuard * sizeGuard * (0.40 + 0.35 * quadCorr + 0.25 * orientSim);
+      const strictColorScore = colorAwareF1 * aspectFactor * inkGuard * sizeGuard * (0.65 + 0.35 * perColorLayerScore);
 
       let combined;
       if (shape.bgColor) {
-        // Colored background target: 24% Exact BG + 38% Strict Geometry + 38% Color-at-Location
-        combined = bgSim * 0.24 + shapeScore * 0.38 + strictColorScore * 0.38;
+        // Colored background target: 22% Exact BG + 36% Ultra-Strict Geometry/Orientation + 42% Color-at-Location & Per-Color Layers
+        combined = bgSim * 0.22 + shapeScore * 0.36 + strictColorScore * 0.42;
       } else {
-        // White background target: 46% Strict Geometry + 46% Color-at-Location + 8% Quadrant Structure, gated by clean bg
-        const bgPenalty = 0.78 + 0.22 * bgSim;
-        combined = (shapeScore * 0.46 + strictColorScore * 0.46 + (quadCorr * shapeF1) * 0.08) * bgPenalty;
+        // White background target: 42% Ultra-Strict Geometry/Orientation + 48% Color-at-Location & Per-Color Layers + 10% Structure
+        const bgPenalty = 0.76 + 0.24 * bgSim;
+        combined = (shapeScore * 0.42 + strictColorScore * 0.48 + (quadCorr * orientSim * shapeF1) * 0.10) * bgPenalty;
       }
 
       // Honest calibrated percentage (no artificial inflation!)
@@ -2025,6 +2606,8 @@
       mode: 'solo', // 'solo' | 'multi' | 'online'
       multiStyle: 'split',
       category: 'all', // 'all' | 'abstract' | 'classic'
+      difficulty: 'random', // 'random' | 'easy' | 'medium' | 'hard'
+      playedShapeIds: new Set(),
       totalRounds: 5,
       roundTime: 30,
       homeAvatar: AVATARS[0],
@@ -2042,6 +2625,8 @@
       isEraser: false,
       bgColor: '#FFFFFF',
       strokes: [],
+      redoStrokes: [],
+      refZoomOpen: false,
       currentStroke: null,
       splitControllers: [],
       lastLiveEvalAt: 0,
@@ -2078,7 +2663,8 @@
       lastAppliedSeq: 0,
       lastMetaSseAt: 0,
       lastLiveSseAt: 0,
-      opponentLive: {} // playerId -> { strokes, bgColor, liveScore, done }
+      opponentLive: {}, // playerId -> { strokes, bgColor, liveScore, done }
+      zoomedOpponentId: null
     };
 
     function buildFullMetaObject(overrides = {}) {
@@ -2106,6 +2692,7 @@
         totalRounds: state.totalRounds || base.totalRounds || 5,
         roundTime: state.roundTime !== undefined ? state.roundTime : (base.roundTime !== undefined ? base.roundTime : 30),
         category: state.category || base.category || 'all',
+        difficulty: state.difficulty || base.difficulty || 'random',
         currentRound: state.currentRound || 0,
         roundStartAt: base.roundStartAt || 0,
         roundShapes: state.roundShapes.length ? state.roundShapes.map(s => s.id) : (base.roundShapes || []),
@@ -2333,6 +2920,7 @@
           totalRounds: state.totalRounds,
           roundTime: state.roundTime,
           category: state.category,
+          difficulty: state.difficulty,
           seq: 1,
           currentRound: 0,
           roundStartAt: 0,
@@ -2424,6 +3012,8 @@
         state.mode = 'online';
         state.totalRounds = meta.totalRounds || 5;
         state.roundTime = meta.roundTime !== undefined ? meta.roundTime : 30;
+        state.category = meta.category || 'all';
+        state.difficulty = meta.difficulty || 'random';
         state.players = extractValidPlayers(meta.players);
 
         setOnlineConnectStatus('');
@@ -2692,6 +3282,7 @@
       state.players = playersArr;
       state.totalRounds = meta.totalRounds || state.totalRounds;
       state.roundTime = meta.roundTime !== undefined ? meta.roundTime : state.roundTime;
+      if (meta.difficulty) state.difficulty = meta.difficulty;
 
       if (meta.roundShapes) {
         const shapeIds = Array.isArray(meta.roundShapes)
@@ -2897,7 +3488,8 @@
 
       others.forEach(op => {
         const card = document.createElement('div');
-        card.className = 'w-[104px] sm:w-[128px] shrink-0 bg-white border border-rose-200/80 rounded-xl p-1.5 shadow-xs flex flex-col gap-1';
+        card.className = 'w-[104px] sm:w-[128px] shrink-0 bg-white border border-rose-200/80 hover:border-amber-400 active:scale-95 transition rounded-xl p-1.5 shadow-xs flex flex-col gap-1 cursor-pointer';
+        card.title = 'اضغط لتكبير رسمة ' + op.name;
         card.innerHTML = `
           <div class="flex items-center justify-between gap-1 text-[10px]">
             <div class="flex items-center gap-0.5 min-w-0">
@@ -2908,9 +3500,14 @@
           </div>
           <div class="relative w-full h-[52px] sm:h-[68px] rounded-lg overflow-hidden border border-slate-200">
             <canvas data-op-canvas="${op.id}" width="240" height="180" class="w-full h-full block"></canvas>
-            <span data-op-done="${op.id}" class="hidden absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-black">انتهى ✓</span>
+            <span class="pointer-events-none absolute bottom-0.5 left-0.5 px-1 rounded bg-white/80 text-[9px] font-black text-slate-600 shadow-xs">🔍</span>
+            <div data-op-done="${op.id}" class="hidden absolute inset-0 bg-emerald-500/80 flex items-center justify-center text-white text-xs font-black">انتهى ✓</div>
           </div>
         `;
+        card.addEventListener('click', () => {
+          Sound.click();
+          openOpponentZoomModal(op.id);
+        });
         grid.appendChild(card);
         updateSingleOpponentLiveCanvas(op.id);
       });
@@ -2943,7 +3540,100 @@
             : 'px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-black tabular-nums shrink-0';
       }
       if (doneEl) doneEl.classList.toggle('hidden', !live.done);
+      if (fb.zoomedOpponentId === playerId) {
+        renderZoomedOpponentCanvas(playerId);
+      }
     }
+
+    function openOpponentZoomModal(playerId) {
+      if (!playerId) return;
+      if (fb.zoomedOpponentId === playerId) {
+        closeOpponentZoomModal();
+        return;
+      }
+      fb.zoomedOpponentId = playerId;
+      const modal = document.getElementById('opponent-zoom-modal');
+      if (modal) modal.classList.remove('hidden');
+      renderZoomedOpponentCanvas(playerId);
+    }
+
+    function closeOpponentZoomModal() {
+      fb.zoomedOpponentId = null;
+      const modal = document.getElementById('opponent-zoom-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderZoomedOpponentCanvas(playerId) {
+      const zCanvas = document.getElementById('opponent-zoom-canvas');
+      if (!zCanvas || !playerId) return;
+      const op = state.players.find(p => p.id === playerId);
+      const live = fb.opponentLive[playerId] || { strokes: [], bgColor: '#FFFFFF', liveScore: 0, done: false };
+
+      const avEl = document.getElementById('zoom-op-avatar');
+      const nameEl = document.getElementById('zoom-op-name');
+      const scoreEl = document.getElementById('zoom-op-score');
+      const statusEl = document.getElementById('zoom-op-status');
+
+      if (avEl) avEl.textContent = op ? op.avatar : '🎨';
+      if (nameEl) nameEl.textContent = op ? op.name : 'اللاعب';
+      if (scoreEl) scoreEl.textContent = `${toAr(live.liveScore || 0)}٪`;
+      if (statusEl) {
+        statusEl.innerHTML = live.done
+          ? '<span class="text-emerald-600 font-black">✓ انتهى من الرسم</span>'
+          : '<span class="w-2 h-2 rounded-full bg-rose-500 live-dot"></span><span>يرسم الآن مباشرة...</span>';
+      }
+
+      const ctx = zCanvas.getContext('2d');
+      const w = zCanvas.width, h = zCanvas.height;
+      ctx.fillStyle = live.bgColor || '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      const strokes = Array.isArray(live.strokes) ? live.strokes : [];
+      for (const st of strokes) {
+        drawStrokeOnCtx(ctx, st, w, h);
+      }
+    }
+
+    document.getElementById('opponent-zoom-modal').addEventListener('click', () => {
+      Sound.click();
+      closeOpponentZoomModal();
+    });
+
+    function openRefZoomModal() {
+      const shape = state.roundShapes[state.currentRound];
+      if (!shape) return;
+      if (state.refZoomOpen) {
+        closeRefZoomModal();
+        return;
+      }
+      state.refZoomOpen = true;
+      const modal = document.getElementById('ref-zoom-modal');
+      const titleEl = document.getElementById('ref-zoom-title');
+      const diffEl = document.getElementById('ref-zoom-diff');
+      const canvas = document.getElementById('ref-zoom-canvas');
+      if (titleEl) titleEl.textContent = `${shape.name} ${shape.emoji}`;
+      if (diffEl) {
+        const diffLabels = { easy: '🟢 سهل', medium: '🟡 متوسط', hard: '🔴 صعب' };
+        diffEl.textContent = diffLabels[shape.diff] || '🎲 متنوع';
+      }
+      if (canvas) renderReferenceCanvas(canvas, shape, true, 0.048);
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeRefZoomModal() {
+      state.refZoomOpen = false;
+      const modal = document.getElementById('ref-zoom-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    document.getElementById('ref-canvas-box').addEventListener('click', () => {
+      Sound.click();
+      openRefZoomModal();
+    });
+
+    document.getElementById('ref-zoom-modal').addEventListener('click', () => {
+      Sound.click();
+      closeRefZoomModal();
+    });
 
     function startSyncedOnlineTimer(roundStartAt, onTimeout) {
       stopTimer();
@@ -3021,7 +3711,9 @@
       showView('game');
 
       state.strokes = [];
+      state.redoStrokes = [];
       state.currentStroke = null;
+      updateUndoRedoUI();
       resizeSingleCanvas();
       document.getElementById('canvas-hint').classList.remove('hidden');
 
@@ -3328,6 +4020,7 @@
     // =========================================================================
     const VIEWS = ['home', 'online-setup', 'online-lobby', 'lobby', 'handoff', 'game', 'round-result', 'final'];
     function showView(name) {
+      if (name !== 'game') { closeOpponentZoomModal(); closeRefZoomModal(); }
       stopTimer();
       clearTimeout(state.liveEvalPending);
       state.liveEvalPending = null;
@@ -3461,6 +4154,14 @@
       btn.addEventListener('click', () => {
         Sound.click(); state.category = btn.dataset.cat;
         document.querySelectorAll('#category-selector button').forEach(b => b.classList.remove('pill-selected'));
+        btn.classList.add('pill-selected');
+      });
+    });
+
+    document.querySelectorAll('#difficulty-selector button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.click(); state.difficulty = btn.dataset.diff;
+        document.querySelectorAll('#difficulty-selector button').forEach(b => b.classList.remove('pill-selected'));
         btn.classList.add('pill-selected');
       });
     });
@@ -3611,10 +4312,41 @@
     }
 
     function pickRoundShapes() {
-      let pool = SHAPES;
-      if (state.category === 'abstract') pool = SHAPES.filter(s => s.cat === 'abstract');
-      else if (state.category === 'classic') pool = SHAPES.filter(s => s.cat === 'classic');
-      return shuffleArray(pool).slice(0, state.totalRounds);
+      let pool = SHAPES.slice();
+      if (state.category === 'abstract') pool = pool.filter(sh => sh.cat === 'abstract');
+      else if (state.category === 'classic') pool = pool.filter(sh => sh.cat === 'classic');
+
+      if (state.difficulty && state.difficulty !== 'random') {
+        const diffPool = pool.filter(sh => sh.diff === state.difficulty);
+        if (diffPool.length > 0) pool = diffPool;
+      }
+
+      // Prefer shapes not yet played in this session, and NEVER repeat within the same game!
+      const fresh = shuffleArray(pool.filter(sh => !state.playedShapeIds.has(sh.id)));
+      const seen = shuffleArray(pool.filter(sh => state.playedShapeIds.has(sh.id)));
+      const ordered = fresh.concat(seen);
+
+      // If category+difficulty pool is smaller than totalRounds, top up from remaining unique shapes
+      if (ordered.length < state.totalRounds) {
+        const usedIds = new Set(ordered.map(sh => sh.id));
+        const extra = shuffleArray(SHAPES.filter(sh => !usedIds.has(sh.id)));
+        ordered.push(...extra);
+      }
+
+      const chosen = [];
+      const chosenIds = new Set();
+      for (const sh of ordered) {
+        if (!chosenIds.has(sh.id)) {
+          chosen.push(sh);
+          chosenIds.add(sh.id);
+          if (chosen.length >= state.totalRounds) break;
+        }
+      }
+
+      // Track played shapes (reset history only once the whole pool has been experienced)
+      if (fresh.length < state.totalRounds) state.playedShapeIds.clear();
+      chosen.forEach(sh => state.playedShapeIds.add(sh.id));
+      return chosen;
     }
 
     function startNewGame() {
@@ -3789,7 +4521,9 @@
       showView('game');
 
       state.strokes = [];
+      state.redoStrokes = [];
       state.currentStroke = null;
+      updateUndoRedoUI();
       resizeSingleCanvas();
       document.getElementById('canvas-hint').classList.remove('hidden');
 
@@ -3856,13 +4590,35 @@
       Sound.click(); state.isEraser = !state.isEraser; updateEraserUI(); initColorPalette();
     });
 
+    function updateUndoRedoUI() {
+      const undoBtn = document.getElementById('btn-undo');
+      const redoBtn = document.getElementById('btn-redo');
+      if (undoBtn) undoBtn.classList.toggle('opacity-40', state.strokes.length === 0);
+      if (redoBtn) redoBtn.classList.toggle('opacity-40', state.redoStrokes.length === 0);
+    }
+
     document.getElementById('btn-undo').addEventListener('click', () => {
       if (state.mode === 'online' && state.mySubmittedOnline) return;
-      Sound.click();
       if (state.strokes.length > 0) {
-        state.strokes.pop();
+        Sound.click();
+        const popped = state.strokes.pop();
+        state.redoStrokes.push(popped);
         redrawSingleCanvas();
         if (state.strokes.length === 0) document.getElementById('canvas-hint').classList.remove('hidden');
+        updateUndoRedoUI();
+        scheduleLiveSingleEvaluation(true);
+      }
+    });
+
+    document.getElementById('btn-redo').addEventListener('click', () => {
+      if (state.mode === 'online' && state.mySubmittedOnline) return;
+      if (state.redoStrokes.length > 0) {
+        Sound.click();
+        const restored = state.redoStrokes.pop();
+        state.strokes.push(restored);
+        redrawSingleCanvas();
+        document.getElementById('canvas-hint').classList.add('hidden');
+        updateUndoRedoUI();
         scheduleLiveSingleEvaluation(true);
       }
     });
@@ -3871,9 +4627,11 @@
       if (state.mode === 'online' && state.mySubmittedOnline) return;
       Sound.click();
       state.strokes = [];
+      state.redoStrokes = [];
       state.bgColor = '#FFFFFF';
       document.getElementById('draw-canvas-wrap').style.backgroundColor = '#FFFFFF';
       redrawSingleCanvas();
+      updateUndoRedoUI();
       document.getElementById('canvas-hint').classList.remove('hidden');
       scheduleLiveSingleEvaluation(true);
     });
@@ -3974,6 +4732,8 @@
       singleActivePointerId = null;
       if (state.currentStroke) {
         state.strokes.push(state.currentStroke);
+        state.redoStrokes = [];
+        updateUndoRedoUI();
         state.currentStroke = null;
         redrawSingleCanvas();
         scheduleLiveSingleEvaluation(true);
@@ -4077,7 +4837,8 @@
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" data-split-bg="${idx}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-xs font-black text-amber-900" title="تلوين الخلفية">🪣</button>
-              <button type="button" data-split-undo="${idx}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">↩️</button>
+              <button type="button" data-split-undo="${idx}" title="تراجع خطوة للخلف" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">↩️</button>
+              <button type="button" data-split-redo="${idx}" title="إعادة خطوة للأمام" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">↪️</button>
               <button type="button" data-split-clear="${idx}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-extrabold text-rose-600">مسح</button>
               <button type="button" data-split-done="${idx}" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-extrabold">انتهيت</button>
             </div>
@@ -4092,7 +4853,7 @@
         const canvas = panel.querySelector(`canvas[data-split-canvas="${idx}"]`);
         const wrapEl = panel.querySelector(`[data-split-wrap="${idx}"]`);
         const liveEl = panel.querySelector(`[data-split-live="${idx}"]`);
-        const ctrl = { player: p, canvas, wrapEl, liveEl, color: initialColor, bgColor: '#FFFFFF', strokes: [], activeStroke: null, pointerId: null, done: false, lastEval: 0 };
+        const ctrl = { player: p, canvas, wrapEl, liveEl, color: initialColor, bgColor: '#FFFFFF', strokes: [], redoStrokes: [], activeStroke: null, pointerId: null, done: false, lastEval: 0 };
         state.splitControllers.push(ctrl);
 
         const updateSplitLive = (immediate = false) => {
@@ -4156,13 +4917,14 @@
         const endSplitStroke = (e) => {
           if (ctrl.pointerId !== e.pointerId) return;
           ctrl.pointerId = null;
-          if (ctrl.activeStroke) { ctrl.strokes.push(ctrl.activeStroke); ctrl.activeStroke = null; redrawCtrl(ctrl); updateSplitLive(true); }
+          if (ctrl.activeStroke) { ctrl.strokes.push(ctrl.activeStroke); ctrl.redoStrokes = []; ctrl.activeStroke = null; redrawCtrl(ctrl); updateSplitLive(true); }
         };
         canvas.addEventListener('pointerup', endSplitStroke);
         canvas.addEventListener('pointercancel', endSplitStroke);
 
-        panel.querySelector(`[data-split-undo="${idx}"]`).addEventListener('click', () => { if (ctrl.done) return; Sound.click(); ctrl.strokes.pop(); redrawCtrl(ctrl); updateSplitLive(true); });
-        panel.querySelector(`[data-split-clear="${idx}"]`).addEventListener('click', () => { if (ctrl.done) return; Sound.click(); ctrl.strokes = []; ctrl.bgColor = '#FFFFFF'; ctrl.wrapEl.style.backgroundColor = '#FFFFFF'; redrawCtrl(ctrl); updateSplitLive(true); });
+        panel.querySelector(`[data-split-undo="${idx}"]`).addEventListener('click', () => { if (ctrl.done || !ctrl.strokes.length) return; Sound.click(); ctrl.redoStrokes.push(ctrl.strokes.pop()); redrawCtrl(ctrl); updateSplitLive(true); });
+        panel.querySelector(`[data-split-redo="${idx}"]`).addEventListener('click', () => { if (ctrl.done || !ctrl.redoStrokes.length) return; Sound.click(); ctrl.strokes.push(ctrl.redoStrokes.pop()); redrawCtrl(ctrl); updateSplitLive(true); });
+        panel.querySelector(`[data-split-clear="${idx}"]`).addEventListener('click', () => { if (ctrl.done) return; Sound.click(); ctrl.strokes = []; ctrl.redoStrokes = []; ctrl.bgColor = '#FFFFFF'; ctrl.wrapEl.style.backgroundColor = '#FFFFFF'; redrawCtrl(ctrl); updateSplitLive(true); });
         const doneBtn = panel.querySelector(`[data-split-done="${idx}"]`);
         doneBtn.addEventListener('click', () => {
           Sound.pop(); ctrl.done = !ctrl.done;
