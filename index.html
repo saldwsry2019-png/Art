@@ -359,6 +359,40 @@
       font-size: 14px !important;
       border-radius: 14px !important;
     }
+    /* On shorter iPhone screens, reclaim ~60px from top cards so the drawing canvas is just as big & comfortable without touching the bottom toolbar */
+    @media (max-height: 760px) {
+      body.game-viewport-lock > header {
+        padding-top: 2px !important;
+        padding-bottom: 1px !important;
+      }
+      body.game-viewport-lock #view-game > .card-soft {
+        margin-bottom: 3px !important;
+        padding: 4px 7px !important;
+      }
+      body.game-viewport-lock #ref-canvas,
+      body.game-viewport-lock #ref-canvas-box {
+        width: 82px !important;
+        height: 82px !important;
+        border-radius: 14px !important;
+      }
+      body.game-viewport-lock #online-opponents-panel {
+        padding: 4px 7px !important;
+        margin-bottom: 3px !important;
+      }
+      body.game-viewport-lock #online-opponents-panel > div:first-child {
+        margin-bottom: 2px !important;
+      }
+      body.game-viewport-lock #online-opponents-panel > div:first-child > span:last-child {
+        display: none !important;
+      }
+      body.game-viewport-lock #online-opponents-grid .h-\[52px\] {
+        height: 36px !important;
+      }
+      body.game-viewport-lock #single-draw-area > .card-soft:first-child {
+        margin-bottom: 4px !important;
+        padding: 4px !important;
+      }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-orange-200 selection:text-slate-900">
@@ -3006,6 +3040,7 @@
       if (waitMs > 250) {
         // Synchronized 3-2-1 countdown so ALL devices unlock & start at the exact same split-second!
         state.countdownLocked = true;
+        setSubmitBtnMode('countdown');
         const ov = document.getElementById('online-countdown-overlay');
         const numEl = document.getElementById('online-countdown-num');
         ov.classList.remove('hidden');
@@ -3015,6 +3050,7 @@
           const leftMs = targetStart - getServerNow();
           if (leftMs <= 0) {
             stopCountdown();
+            setSubmitBtnMode('submit');
             Sound.pop();
             startSyncedOnlineTimer(targetStart, onRoundTimeout);
             return;
@@ -3034,7 +3070,7 @@
     }
 
     async function submitOnlineDrawing() {
-      if (state.mySubmittedOnline) return;
+      if (state.countdownLocked || state.mySubmittedOnline) return;
       state.mySubmittedOnline = true;
       clearTimeout(state.liveEvalPending);
 
@@ -3950,7 +3986,11 @@
     function setSubmitBtnMode(mode) {
       const btn = document.getElementById('btn-submit-drawing');
       if (!btn) return;
-      if (mode === 'edit') {
+      if (mode === 'countdown') {
+        btn.disabled = true;
+        btn.className = 'btn-primary flex-1 h-9 sm:h-10 px-4 rounded-xl text-xs sm:text-base font-black flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed';
+        btn.innerHTML = '<span>⏳</span><span>استعد للرسم...</span>';
+      } else if (mode === 'edit') {
         btn.disabled = false;
         btn.className = 'flex-1 h-9 sm:h-10 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-white shadow-md text-xs sm:text-base font-black flex items-center justify-center gap-1.5 transition';
         btn.innerHTML = '<span>✏️</span><span>ارجع للرسمة للتعديل</span>';
